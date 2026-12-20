@@ -1,3 +1,5 @@
+<p align="center"><img src="build/icon.png" width="160" alt="geep app icon"></p>
+
 # geep
 
 a cute desktop gremlin that nags you into bed, and gets less cute the longer you ignore it.
@@ -29,8 +31,24 @@ npm run demo         # starts a fast-forwarded evening immediately
 | --- | --- |
 | T‑45m | a small card visits the corner every few minutes: brush teeth, fill water bottle, etc. **done ✓** or **5 more mins** |
 | T‑30m | if prep isn't marked done, the card becomes sticky — no snooze, it grows, wobbles and starts wandering around the screen |
-| T‑20m | screen disruption: a pink glow creeps in from the edges, characters drift across, a nag card hops around, audio gets muted, and clicks get swallowed in bursts that grow longer and more frequent |
+| T‑20m | screen disruption: a glow in tonight's geep colour creeps in from the edges, geep stickers drift across, a nag card hops around, audio gets muted, and clicks get swallowed in bursts that grow longer and more frequent |
 | T‑10m | full takeover on **every** display, above fullscreen apps and the menu bar. Clicks are gone, audio stays muted, a countdown runs past zero. The only ways out are *okay, goodnight* or quitting geep |
+
+<table>
+  <tr>
+    <td align="center" width="40%"><img src="docs/screenshots/prep.png" alt="T-45m: a small card in the corner asks you to brush your teeth"><br><sub><b>T‑45m</b> · a polite visit</sub></td>
+    <td align="center" width="60%"><img src="docs/screenshots/persist.png" alt="T-30m: a bigger, angrier sticky card that only offers a done button"><br><sub><b>T‑30m</b> · sticky, growing, no snooze</sub></td>
+  </tr>
+</table>
+
+![T-20m: a nag card hops around the desktop while geep stickers drift across](docs/screenshots/disrupt.png)
+<p align="center"><sub><b>T‑20m</b> · the glow creeps in, stickers drift, the nag card won't sit still</sub></p>
+
+![T-10m: the full-screen takeover with a countdown](docs/screenshots/peak.png)
+<p align="center"><sub><b>T‑10m</b> · takeover on every display</sub></p>
+
+![after pressing goodnight: a calm sleepy screen](docs/screenshots/goodnight.png)
+<p align="center"><sub><b>okay, goodnight</b> · calm screen, offers to turn the display off</sub></p>
 
 Marking prep done skips the T‑30m sticky stage. It does **not** skip the log-off
 stages — those are unconditional.
@@ -55,6 +73,8 @@ starts wherever you like.
 
 ## schedule
 
+<img src="docs/screenshots/settings.png" width="560" alt="settings window with a bedtime per weekday">
+
 Set a bedtime per weekday in settings (tray → *Settings & schedule…*). Times before
 04:00 belong to the night before — 00:30 on friday means friday night, not friday morning.
 
@@ -65,13 +85,25 @@ Config lives at `~/Library/Application Support/geep/config.json`.
 
 ## characters
 
-Six placeholder blobs (Mochi, Nubbin, Tofu, Plum, Cloudy, Jelly) in
-`src/renderer/shared/characters.js`. One is picked per night from the date, so each
-evening has a different face; moods (`sweet`, `sleepy`, `stern`, `feral`, `shock`)
-track how annoyed geep is.
+One hand-drawn geep, five moods (`sweet`, `sleepy`, `stern`, `feral`, `shock`) that
+track how annoyed it is, in six colourways: Mochi, Matcha, Mango, Cloudy, Custard and
+Plum. One is picked per night from the date, and the whole UI (buttons, glow, takeover
+backdrop) dresses in that night's colours.
 
-They're placeholders. To swap in real art, replace `render(char, mood)` with your SVGs —
-everything else reads from that one function.
+The palette is three complementary pairs spaced evenly round the colour wheel
+(pink/green, peach/blue, butter/violet) at matching lightness, and each geep wears its
+opposite's body colour as its crest.
+
+The art lives in `assets/geeps/<mood>.svg` as plain Inkscape line drawings. Edit them
+there, then:
+
+```bash
+npm run geeps   # rebuild src/renderer/shared/geep-art.js (fills are generated under your strokes)
+npm run icons   # re-render the tray + app icons from the art
+npm run screenshots  # re-render the README screenshots (offscreen, nothing takes over your screen)
+```
+
+Palettes are in `src/renderer/shared/characters.js`.
 
 ## layout
 
@@ -80,7 +112,9 @@ src/main/       config · schedule maths · phase engine · window choreography 
 src/preload/    the small bridge the renderers see as window.geep
 src/renderer/   nudge card · fullscreen overlay · settings
   shared/       characters, copy bank, theme
-scripts/        icon generator (no image deps, writes PNGs directly)
+assets/geeps/   source line art, one svg per mood
+scripts/        geep art builder · icon + screenshot renderers (offscreen electron)
+docs/           README screenshots
 ```
 
 The phase engine (`src/main/engine.js`) is the heart: it turns "minutes until bedtime"
@@ -88,7 +122,7 @@ into a phase, and everything else just reacts to that.
 
 ## known rough edges (MVP)
 
-- placeholder art, placeholder copy
+- placeholder copy
 - muting uses the system volume; it unmutes when geep stops or you quit
 - *turn the screen off* uses `pmset displaysleepnow`
 - no stats/streaks yet, no sounds yet

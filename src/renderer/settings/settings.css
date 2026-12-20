@@ -49,9 +49,20 @@ input:focus { outline: 2px solid var(--pink); outline-offset: 1px; }
 .field .unit { font-size: 12px; opacity: .5; font-weight: 700; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
-.btn-ghost:hover { background: rgba(255,255,255,.2); }
+.btn-ghost { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.22); box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.btn-ghost:hover { background: rgba(255,255,255,.18); box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+.btn-ghost:active { box-shadow: 0 1px 0 rgba(0,0,0,.4); }
 .add { margin-top: 10px; }
-.kill { background: none; box-shadow: none; color: rgba(255,255,255,.5); padding: 6px 8px; font-size: 16px; }
+.kill { background: none; box-shadow: none; border: none; color: rgba(255,255,255,.5); padding: 6px 8px; font-size: 16px; }
 .kill:hover { color: var(--pink); }
 .empty { font-size: 13px; opacity: .45; font-weight: 700; padding: 6px 2px; }
+
+/* ---- the cast ---- */
+.cast { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.geep { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 10px; border-radius: 16px; background: rgba(0,0,0,.18); border: 2px solid transparent; }
+.geep .pic { width: 84%; aspect-ratio: 1; }
+.geep span { font-size: 12.5px; font-weight: 800; text-transform: lowercase; opacity: .7; }
+.geep.is-tonight { background: color-mix(in oklab, var(--c) 18%, transparent); border-color: var(--c); }
+.geep.is-tonight .pic { animation: float 3s ease-in-out infinite; }
+.geep.is-tonight span { opacity: 1; color: var(--c); }
+.geep.is-tonight span::after { content: ' · tonight'; }

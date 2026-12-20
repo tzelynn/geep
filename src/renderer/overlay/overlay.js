@@ -1,5 +1,5 @@
 const el = (id) => document.getElementById(id)
-const { render, pick: pickChar, CAST } = window.GEEP_CAST
+const { render, pick: pickChar, dress, CAST } = window.GEEP_CAST
 const { LINES, BED_LABELS, pick } = window.GEEP_COPY
 
 let last = { phase: null, beat: -1, blocking: false }
@@ -9,7 +9,10 @@ let shakeAt = 0
 
 function moodFor (state) {
   if (state.phase === 'goodnight') return 'sleepy'
-  if (state.phase === 'peak') return state.minutesLeft < 0 ? 'feral' : 'stern'
+  if (state.phase === 'peak') {
+    if (state.minutesLeft < 0) return 'feral'
+    return state.progress < 0.12 ? 'shock' : 'stern' // the takeover lands with a gasp
+  }
   return state.progress > 0.55 ? 'stern' : 'sweet'
 }
 
@@ -34,9 +37,9 @@ function moveRoamer (progress) {
 function spawnDrifter (state) {
   const host = el('drifters')
   const node = document.createElement('div')
-  node.className = 'drifter'
+  node.className = 'drifter sticker'
   const char = CAST[Math.floor(Math.random() * CAST.length)]
-  node.innerHTML = render(char, Math.random() < 0.4 ? 'sleepy' : 'sweet')
+  node.innerHTML = render(char, pick(['sweet', 'sweet', 'sleepy', 'shock'], Math.floor(Math.random() * 4)))
   const fromLeft = Math.random() < 0.5
   const dur = 7 + Math.random() * 7
   const size = 60 + Math.random() * 70
@@ -68,6 +71,7 @@ function apply (state) {
   const beat = Math.floor(state.secondsLeft / (phase === 'peak' ? 6 : 9))
   const fresh = beat !== last.beat || phase !== last.phase
   const char = pickChar(state.dayStamp)
+  dress(char)
 
   if (fresh) {
     last = { phase, beat, blocking: state.blocking }
@@ -76,7 +80,8 @@ function apply (state) {
     el('peakLine').textContent = line
     el('roamChar').innerHTML = render(char, moodFor(state))
     el('peakChar').innerHTML = render(char, moodFor(state))
-    el('shieldChar').innerHTML = render(char, 'feral')
+    el('shieldChar').innerHTML = render(char, beat % 3 === 0 ? 'shock' : 'feral')
+    el('nightChar').innerHTML = render(char, 'sleepy')
     el('shieldLine').textContent = pick([
       'clicks are temporarily unavailable 🙃',
       'nope. bedtime.',
