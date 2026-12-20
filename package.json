@@ -6,7 +6,9 @@
   "author": "tzelynn",
   "license": "MIT",
   "scripts": {
-    "icons": "node scripts/make-icons.js",
+    "geeps": "node scripts/build-geeps.js",
+    "icons": "electron scripts/make-icons.js",
+    "screenshots": "electron scripts/screenshots.js",
     "start": "electron .",
     "demo": "GEEP_DEMO=1 electron .",
     "dist": "npm run icons && electron-builder --mac dir",

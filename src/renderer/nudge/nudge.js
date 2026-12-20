@@ -1,5 +1,5 @@
 const el = (id) => document.getElementById(id)
-const { render, pick: pickChar } = window.GEEP_CAST
+const { render, pick: pickChar, dress } = window.GEEP_CAST
 const { LINES, DONE_LABELS, SNOOZE_LABELS, pick } = window.GEEP_COPY
 
 let lastBeat = -1
@@ -9,6 +9,7 @@ let flip = false
 function moodFor (state) {
   if (state.phase === 'prepdone') return 'sleepy'
   if (state.phase !== 'persist') return 'sweet'
+  if (state.progress < 0.08) return 'shock' // oh. you're still here.
   return state.progress > 0.6 ? 'feral' : 'stern'
 }
 
@@ -39,7 +40,9 @@ function apply (state) {
     flip = Math.random() < 0.35
     lastBeat = beat
     lastPhase = state.phase
-    el('char').innerHTML = render(pickChar(state.dayStamp), moodFor(state))
+    const char = pickChar(state.dayStamp)
+    dress(char)
+    el('char').innerHTML = render(char, moodFor(state))
     el('line').textContent = pick(LINES[state.phase] || LINES.prep, beat + state.dayIndex)
     renderActions(state, beat)
   }

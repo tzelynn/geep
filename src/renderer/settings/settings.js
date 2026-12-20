@@ -1,5 +1,5 @@
 const el = (id) => document.getElementById(id)
-const { render, pick: pickChar } = window.GEEP_CAST
+const { render, pick: pickChar, dress, CAST } = window.GEEP_CAST
 
 const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const DAY_NAME = { mon: 'monday', tue: 'tuesday', wed: 'wednesday', thu: 'thursday', fri: 'friday', sat: 'saturday', sun: 'sunday' }
@@ -160,9 +160,22 @@ const PHASE_WORD = {
   goodnight: 'goodnight 🌙'
 }
 
+// state ticks every second; only redraw the geeps when tonight's pick or mood changes
+let castKey = ''
+function renderCast (char, mood) {
+  const key = `${char.id}:${mood}`
+  if (key === castKey) return
+  castKey = key
+  dress(char)
+  el('heroChar').innerHTML = render(char, mood)
+  el('cast').innerHTML = CAST.map(c =>
+    `<div class="geep${c.id === char.id ? ' is-tonight' : ''}" style="--c:${c.body}">
+      <div class="pic">${render(c, 'sweet')}</div><span>${c.name}</span></div>`).join('')
+}
+
 function renderStatus (state) {
   if (!state || !state.phase) return
-  el('heroChar').innerHTML = render(pickChar(state.dayStamp), state.phase === 'peak' ? 'stern' : 'sweet')
+  renderCast(pickChar(state.dayStamp), state.phase === 'peak' ? 'stern' : 'sweet')
   if (state.phase === 'off') {
     el('status').textContent = state.calledOff ? 'called off for tonight' : 'no bedtime scheduled'
     el('tonight').textContent = state.calledOff

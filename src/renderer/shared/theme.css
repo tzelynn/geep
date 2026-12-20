@@ -1,14 +1,20 @@
 :root {
-  --ink: #3a2054;
+  /* tonight's geep -- characters.js dress() overwrites these; defaults are mochi */
+  --geep-body: #ff9ebb;
+  --geep-belly: #ffe2ec;
+  --geep-crest: #8edb9a;
+  --geep-lid: #f07aa0;
+  --geep-ink: #3e1626;
+
+  --ink: #2a1a3d;
   --ink-soft: #6b5386;
-  --cream: #fff7fb;
-  --lav: #efe6ff;
-  --pink: #ff89b0;
-  --pink-deep: #ef5f92;
-  --mint: #7ae7d4;
+  --cream: #fffcf3;
   --grape: #2e1e4a;
   --grape-deep: #1b1430;
-  --radius: 22px;
+  --pink: var(--geep-body);
+  --mint: var(--geep-crest);
+  --radius: 24px;
+  --line: 3px;   /* matches the weight of the hand-drawn outlines */
   --font: ui-rounded, "SF Pro Rounded", -apple-system, "Nunito", system-ui, sans-serif;
 }
 
@@ -25,24 +31,35 @@ body {
 
 button {
   font-family: var(--font);
-  font-weight: 700;
-  border: none;
+  font-weight: 800;
+  border: 2.5px solid var(--geep-ink);
   border-radius: 999px;
-  padding: 11px 20px;
+  padding: 9px 19px;
   font-size: 14px;
   cursor: pointer;
-  transition: transform .12s ease, box-shadow .12s ease, background .15s ease;
-  box-shadow: 0 3px 0 rgba(58, 32, 84, .18);
+  color: var(--geep-ink);
+  transition: transform .12s ease, box-shadow .12s ease, background .15s ease, filter .15s ease;
+  box-shadow: 0 3px 0 var(--geep-ink);
 }
-button:hover { transform: translateY(-1px); }
-button:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(58,32,84,.18); }
+button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--geep-ink); }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--geep-ink); }
 
-.btn-primary { background: var(--pink); color: #fff; }
-.btn-primary:hover { background: var(--pink-deep); }
-.btn-ghost { background: rgba(58,32,84,.08); color: var(--ink); box-shadow: none; }
-.btn-ghost:hover { background: rgba(58,32,84,.14); }
+/* sticker buttons: tonight's body colour, outlined in tonight's ink */
+.btn-primary { background: var(--geep-body); }
+.btn-primary:hover { background: var(--geep-lid); }
+.btn-ghost { background: var(--cream); }
+.btn-ghost:hover { background: var(--geep-belly); }
 
 .geep-char { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* on dark backgrounds a geep's ink outline sinks into the night, so give it a
+   die-cut sticker edge instead of a ground shadow */
+.sticker .geep-char {
+  filter: drop-shadow(2.5px 0 0 var(--cream)) drop-shadow(-2.5px 0 0 var(--cream))
+          drop-shadow(0 2.5px 0 var(--cream)) drop-shadow(0 -2.5px 0 var(--cream))
+          drop-shadow(0 8px 14px rgba(0, 0, 0, .35));
+}
+.sticker .geep-ground { display: none; }
 
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
 @keyframes jitter {

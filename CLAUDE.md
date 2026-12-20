@@ -13,7 +13,9 @@ takeover as bedtime approaches. `specs/vision.md` is the product brief and the s
 npm start                # run from source against the real schedule
 npm run demo             # launch straight into a fast-forwarded evening
 npm run dist             # build release/mac-arm64/geep.app (unsigned, identity: null)
-npm run icons            # regenerate assets/*.png + build/icon.png from scripts/make-icons.js
+npm run geeps            # rebuild src/renderer/shared/geep-art.js from assets/geeps/*.svg
+npm run icons            # re-render assets/*.png + build/icon.png from the geep art (runs under electron)
+npm run screenshots      # re-render docs/screenshots/*.png (README) from the real renderers, offscreen
 ```
 
 There is no test framework, linter, or bundler. Verification is manual — see Testing below.
@@ -68,9 +70,16 @@ exposing globals (`window.GEEP_CAST`, `window.GEEP_COPY`), never ES modules. The
 projections of `state`: the overlay sets `body.phase-<name>` plus `body.blocking` and lets CSS do
 the rest. The only channel to main is `window.geep` from `src/preload/api.js`.
 
-**Characters and copy.** `src/renderer/shared/characters.js` generates the six placeholder blobs; a
-single `render(char, mood)` is the swap point for the real SVGs that are coming later. `pick(dayStamp)`
-hashes the date so each night gets a different character. Moods are `sweet | sleepy | stern | feral | shock`.
+**Characters and copy.** The geep is hand-drawn: `assets/geeps/<mood>.svg` are stroke-only Inkscape
+files. `scripts/build-geeps.js` keeps every stroke and generates fill layers underneath (body
+silhouette, crest, eyes, mouth, lids) from that geometry, writing `{{token}}`-coloured fragments to
+the generated `shared/geep-art.js`. It finds parts by element id via its `ROLES` table, so a redrawn
+file with new ids needs `ROLES` updated. `characters.js` holds six palettes (`CAST`) and
+`render(char, mood)` fills the tokens; each call gets a fresh `uid` because the clip-path ids must be
+unique across every inline SVG on the page. `pick(dayStamp)` hashes the date so each night gets a
+different geep, and `dress(char)` sets the `--geep-*` CSS vars that theme.css, the nudge card and the
+overlay use for accents. Geeps on dark backgrounds get the `.sticker` class (cream die-cut edge, no
+ground shadow) because the ink outline disappears otherwise. Moods are `sweet | sleepy | stern | feral | shock`.
 `copy.js` keys `LINES` by phase name — a new phase needs a matching `LINES` entry or it falls back.
 
 **macOS side effects** (`src/main/system.js`). Muting goes through `osascript` and only unmutes if
